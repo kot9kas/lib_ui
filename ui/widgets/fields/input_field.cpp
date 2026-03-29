@@ -2431,18 +2431,28 @@ void InputField::paintRoundSurrounding(
 	const auto divide = _st.borderDenominator ? _st.borderDenominator : 1;
 	const auto border = _st.border / float64(divide);
 	const auto borderHalf = border / 2.;
-	auto pen = anim::pen(_st.borderFg, _st.borderFgActive, focusedDegree);
-	pen.setWidthF(border);
-	p.setPen(pen);
-	p.setBrush(anim::brush(_st.textBg, _st.textBgActive, focusedDegree));
 
 	PainterHighQualityEnabler hq(p);
+	const auto rect = QRectF(0, 0, width(), height()).marginsRemoved(
+		QMarginsF(borderHalf, borderHalf, borderHalf, borderHalf));
 	const auto radius = _st.borderRadius - borderHalf;
-	p.drawRoundedRect(
-		QRectF(0, 0, width(), height()).marginsRemoved(
-			QMarginsF(borderHalf, borderHalf, borderHalf, borderHalf)),
-		radius,
-		radius);
+
+	const auto bg = st::activeButtonBg->c;
+	const auto accent = st::windowActiveTextFg->c;
+
+	QLinearGradient grad(rect.topLeft(), rect.bottomRight());
+	grad.setColorAt(0.0, QColor(bg.red(), bg.green(), bg.blue()));
+	grad.setColorAt(1.0, QColor(accent.red(), accent.green(), accent.blue()));
+
+	p.setPen(Qt::NoPen);
+	p.setBrush(grad);
+	p.drawRoundedRect(rect, radius, radius);
+
+	QRadialGradient glow(rect.center(), rect.width() * 0.6);
+	glow.setColorAt(0.0, QColor(accent.red(), accent.green(), accent.blue(), 40));
+	glow.setColorAt(1.0, QColor(0, 0, 0, 0));
+	p.setBrush(glow);
+	p.drawRoundedRect(rect, radius, radius);
 }
 
 void InputField::paintFlatSurrounding(
